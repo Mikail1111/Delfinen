@@ -13,6 +13,10 @@ import java.time.format.DateTimeFormatter;
 import java.time.format.DateTimeParseException;
 import java.time.format.ResolverStyle;
 
+import model.TrainingResult;
+import model.CompetitionResult;
+import model.SwimmingTime;
+
 import java.util.Scanner;
 
 public class UserInterface
@@ -249,6 +253,185 @@ public class UserInterface
             System.out.println("Navn: " + member.getName());
             System.out.println("Skyldigt beløb: "
                     + member.calculateFee() + " kr.");
+        }
+    }
+    public void showCompetitionMenu() {
+        System.out.println();
+        System.out.println("===== KONKURRENCE OG RESULTATER =====");
+        System.out.println("1. Vis konkurrencehold");
+        System.out.println("2. Registrer træningsresultat");
+        System.out.println("3. Registrer stævneresultat");
+        System.out.println("4. Vis individuelle resultater");
+        System.out.println("5. Vis top 5");
+        System.out.println("0. Tilbage til hovedmenu");
+        System.out.print("Indtast dit valg: ");
+    }
+
+    public Discipline readDiscipline() {
+        while (true) {
+            System.out.println("1. Butterfly");
+            System.out.println("2. Crawl");
+            System.out.println("3. Rygcrawl");
+            System.out.println("4. Brystsvømning");
+
+            switch (readChoice()) {
+                case 1:
+                    return Discipline.BUTTERFLY;
+                case 2:
+                    return Discipline.CRAWL;
+                case 3:
+                    return Discipline.BACKSTROKE;
+                case 4:
+                    return Discipline.BREASTSTROKE;
+                default:
+                    System.out.println("Ugyldigt valg.");
+            }
+        }
+    }
+
+    public LocalDate readResultDate() {
+        while (true) {
+            System.out.print("Indtast dato (dd-MM-yyyy): ");
+
+            try {
+                LocalDate date = LocalDate.parse(
+                        scanner.nextLine().trim(), dateFormatter);
+
+                if (!date.isAfter(LocalDate.now())) {
+                    return date;
+                }
+
+                System.out.println("Datoen må ikke være i fremtiden.");
+
+            } catch (DateTimeParseException e) {
+                System.out.println("Ugyldig dato.");
+            }
+        }
+    }
+
+    public int readSwimmingTime() {
+        while (true) {
+            System.out.print("Indtast svømmetid (m:ss.hh): ");
+
+            try {
+                return SwimmingTime.parse(scanner.nextLine().trim());
+            } catch (IllegalArgumentException e) {
+                System.out.println("Ugyldig tid. Eksempel: 1:05.32");
+            }
+        }
+    }
+
+    public String readCompetitionName() {
+        while (true) {
+            System.out.print("Indtast stævnets navn: ");
+            String name = scanner.nextLine().trim();
+
+            if (!name.isEmpty() && !name.contains(";")) {
+                return name;
+            }
+
+            System.out.println("Ugyldigt navn.");
+        }
+    }
+
+    public int readPlacement() {
+        while (true) {
+            System.out.print("Indtast placering: ");
+            int placement = readChoice();
+
+            if (placement > 0) {
+                return placement;
+            }
+
+            System.out.println("Placeringen skal være positiv.");
+        }
+    }
+
+    public void showCompetitionTeam(List<Member> members,
+                                    boolean junior) {
+
+        System.out.println();
+        System.out.println(junior
+                ? "===== JUNIORHOLD ====="
+                : "===== SENIORHOLD =====");
+
+        if (members.isEmpty()) {
+            System.out.println("Ingen konkurrencesvømmere.");
+            return;
+        }
+
+        for (Member member : members) {
+            System.out.println(member.getMemberId() + " - "
+                    + member.getName());
+            System.out.println("Discipliner: "
+                    + member.getDisciplines());
+        }
+    }
+
+    public void showIndividualResults(Member member) {
+        System.out.println();
+        System.out.println("===== RESULTATER =====");
+        System.out.println("Navn: " + member.getName());
+
+        System.out.println("--- Bedste træningstider ---");
+
+        for (Discipline discipline : member.getDisciplines()) {
+            TrainingResult result =
+                    member.getBestTrainingResult(discipline);
+
+            if (result == null) {
+                System.out.println(discipline
+                        + ": Ingen registreret tid.");
+            } else {
+                System.out.println(discipline + ": "
+                        + SwimmingTime.format(result.getTime())
+                        + " - " + result.getDate().format(dateFormatter));
+            }
+        }
+
+        System.out.println("--- Stævneresultater ---");
+
+        if (member.getCompetitionResults().isEmpty()) {
+            System.out.println("Ingen stævneresultater.");
+        }
+
+        for (CompetitionResult result :
+                member.getCompetitionResults()) {
+
+            System.out.println(result.getCompetitionName()
+                    + " | " + result.getDate().format(dateFormatter)
+                    + " | " + result.getDiscipline()
+                    + " | Placering: " + result.getPlacement()
+                    + " | Tid: " + SwimmingTime.format(result.getTime()));
+        }
+    }
+
+    public void showTopFive(List<Member> members,
+                            Discipline discipline,
+                            boolean junior) {
+
+        System.out.println();
+        System.out.println("===== TOP 5 - "
+                + (junior ? "JUNIOR" : "SENIOR")
+                + " - " + discipline + " =====");
+
+        if (members.isEmpty()) {
+            System.out.println("Ingen registrerede træningstider.");
+            return;
+        }
+
+        int position = 1;
+
+        for (Member member : members) {
+            TrainingResult result =
+                    member.getBestTrainingResult(discipline);
+
+            System.out.println(position + ". "
+                    + member.getName() + " - "
+                    + SwimmingTime.format(result.getTime())
+                    + " - " + result.getDate().format(dateFormatter));
+
+            position++;
         }
     }
 }

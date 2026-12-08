@@ -13,6 +13,11 @@ public class Member
     private final MembershipType membershipType;
     private final ActivityType activityType;
     private final List<Discipline> disciplines;
+    private final List<TrainingResult> trainingResults =
+            new ArrayList<>();
+
+    private final List<CompetitionResult> competitionResults =
+            new ArrayList<>();
     private boolean paid;
 
     public Member(int memberId, String name, LocalDate birthDate,
@@ -150,5 +155,56 @@ public class Member
 
     public int calculateFee() {
         return calculateFee(LocalDate.now());
+    }
+
+    private void validateDiscipline(Discipline discipline) {
+        if (!isCompetitive() || !disciplines.contains(discipline)) {
+            throw new IllegalArgumentException(
+                    "Medlemmet er ikke konkurrencesvømmer "
+                            + "i denne disciplin.");
+        }
+    }
+
+    public boolean addTrainingResult(TrainingResult result) {
+        validateDiscipline(result.getDiscipline());
+
+        TrainingResult currentBest =
+                getBestTrainingResult(result.getDiscipline());
+
+        if (currentBest == null) {
+            trainingResults.add(result);
+            return true;
+        }
+
+        if (result.getTime() < currentBest.getTime()) {
+            trainingResults.remove(currentBest);
+            trainingResults.add(result);
+            return true;
+        }
+
+        return false;
+    }
+
+    public TrainingResult getBestTrainingResult(Discipline discipline) {
+        for (TrainingResult result : trainingResults) {
+            if (result.getDiscipline() == discipline) {
+                return result;
+            }
+        }
+
+        return null;
+    }
+
+    public List<TrainingResult> getTrainingResults() {
+        return new ArrayList<>(trainingResults);
+    }
+
+    public void addCompetitionResult(CompetitionResult result) {
+        validateDiscipline(result.getDiscipline());
+        competitionResults.add(result);
+    }
+
+    public List<CompetitionResult> getCompetitionResults() {
+        return new ArrayList<>(competitionResults);
     }
 }

@@ -88,4 +88,38 @@ public class SwimmingClub
             nextMemberId = member.getMemberId() + 1;
         }
     }
+    public List<Member> getCompetitionTeam(boolean junior) {
+        List<Member> team = new ArrayList<>();
+
+        for (Member member : members) {
+            if (member.isCompetitive()
+                    && member.isJunior() == junior) {
+                team.add(member);
+            }
+        }
+
+        return team;
+    }
+
+    public List<Member> getTopFive(Discipline discipline,
+                                   boolean junior) {
+
+        List<Member> swimmers = new ArrayList<>();
+
+        for (Member member : getCompetitionTeam(junior)) {
+            if (member.getDisciplines().contains(discipline)
+                    && member.getBestTrainingResult(discipline) != null) {
+                swimmers.add(member);
+            }
+        }
+
+        swimmers.sort((a, b) -> Integer.compare(
+                a.getBestTrainingResult(discipline).getTime(),
+                b.getBestTrainingResult(discipline).getTime()
+        ));
+
+        return new ArrayList<>(
+                swimmers.subList(0, Math.min(5, swimmers.size()))
+        );
+    }
 }
