@@ -76,4 +76,16 @@ public class SwimmingClub
 
         return arrears;
     }
+    public void restoreMember(Member member) {
+        if (findMemberById(member.getMemberId()) != null) {
+            throw new IllegalArgumentException(
+                    "Medlemsnummer findes allerede.");
+        }
+
+        members.add(member);
+
+        if (member.getMemberId() >= nextMemberId) {
+            nextMemberId = member.getMemberId() + 1;
+        }
+    }
 }

@@ -11,12 +11,25 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
+import persistence.FileHandler;
+import java.io.IOException;
+
 public class Controller
 {
     private final UserInterface ui = new UserInterface();
     private final SwimmingClub club = new SwimmingClub();
+    private final FileHandler fileHandler = new FileHandler();
 
     public void start() {
+        try {
+            for (String error : fileHandler.loadMembers(club)) {
+                ui.showMessage(error);
+            }
+        } catch (IOException e) {
+            ui.showMessage("Kunne ikke indlæse medlemsfilen.");
+            return;
+        }
+
         boolean running = true;
 
         while (running) {
@@ -74,6 +87,7 @@ public class Controller
             );
 
             ui.showMessage("Medlem oprettet.");
+            saveData();
             ui.showMessage("Medlemsnummer: " + member.getMemberId());
 
         } catch (IllegalArgumentException e) {
@@ -139,6 +153,17 @@ public class Controller
 
         if (club.registerPayment(memberId)) {
             ui.showMessage("Betaling registreret.");
+            saveData();
         }
+
     }
+
+
+    private void saveData() {
+    try {
+        fileHandler.saveMembers(club);
+    } catch (IOException e) {
+        ui.showMessage("Fejl: Data kunne ikke gemmes.");
+    }
+}
 }
