@@ -14,7 +14,7 @@ Prioritet: Must have
 
 Estimat: M
 
-Status: Not started
+Status: Done
 
 F2 – Vælg svømmediscipliner
 
@@ -30,7 +30,7 @@ Prioritet: Must have
 
 Estimat: M
 
-Status: Not started
+Status: Done
 
 F3 – Unikt medlemsnummer
 
@@ -46,7 +46,7 @@ Prioritet: Must have
 
 Estimat: S
 
-Status: Not started
+Status: Review
 
 F4 – Medlemsoversigt
 
@@ -62,7 +62,7 @@ Prioritet: Must have
 
 Estimat: M
 
-Status: Not started
+Status: Done
 
 Kassereren
 
@@ -100,7 +100,7 @@ Prioritet: Must have
 
 Estimat: M
 
-Status: Not started
+Status: Done
 
 F6 – Samlet forventet kontingentindtægt
 
@@ -116,7 +116,7 @@ Prioritet: Must have
 
 Estimat: S
 
-Status: Not started
+Status: Done
 
 F7 – Registrer betaling
 
@@ -132,7 +132,7 @@ Prioritet: Must have
 
 Estimat: S
 
-Status: Not started
+Status: Review
 
 F8 – Restanceliste
 
@@ -148,7 +148,7 @@ Prioritet: Must have
 
 Estimat: M
 
-Status: Not started
+Status: Review
 
 Træneren
 
@@ -166,7 +166,7 @@ Prioritet: Must have
 
 Estimat: M
 
-Status: Not started
+Status: Review
 
 F10 – Registrer træningsresultat
 
@@ -182,7 +182,7 @@ Prioritet: Must have
 
 Estimat: L
 
-Status: Not started
+Status: Review
 
 F11 – Registrer stævneresultat
 
@@ -198,7 +198,7 @@ Prioritet: Must have
 
 Estimat: M
 
-Status: Not started
+Status: Review
 
 F12 – Individuel resultatoversigt
 
@@ -214,7 +214,7 @@ Prioritet: Must have
 
 Estimat: M
 
-Status: Not started
+Status: Review
 
 F13 – Top 5
 
@@ -230,7 +230,7 @@ Prioritet: Must have
 
 Estimat: L
 
-Status: Not started
+Status: Done
 
 Alle brugere
 
@@ -248,7 +248,7 @@ Prioritet: Must have
 
 Estimat: L
 
-Status: Not started
+Status: Review
 
 Supplerende acceptkriterier
 
@@ -291,3 +291,11 @@ S: Lille opgave.
 M: Mellemstor opgave.
 
 L: Stor opgave.
+
+Alle funktionelle krav F1-F14 er implementeret.
+
+F1, F2, F4, F5, F6 og F13 er markeret some done (De er færdige)
+
+Men de resterende mangler stadig at køre tests på
+
+Der er også lavet 8 JUnit tests og udover det har jeg sat 13 fiktive medlemmere in
