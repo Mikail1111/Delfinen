@@ -128,4 +128,27 @@ public class Member
     public boolean isCompetitive() {
         return activityType == ActivityType.COMPETITIVE;
     }
+
+
+    public int calculateFee(LocalDate date) {
+        if (membershipType == MembershipType.PASSIVE) {
+            return 500;
+        }
+
+        int age = getAge(date);
+
+        if (age < 18) {
+            return 1000;
+        }
+
+        if (age >= 60) {
+            return 1200;
+        }
+
+        return 1600;
+    }
+
+    public int calculateFee() {
+        return calculateFee(LocalDate.now());
+    }
 }

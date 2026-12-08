@@ -13,7 +13,6 @@ import java.util.List;
 
 public class Controller
 {
-
     private final UserInterface ui = new UserInterface();
     private final SwimmingClub club = new SwimmingClub();
 
@@ -32,7 +31,7 @@ public class Controller
                     ui.showMembers(club.getMembers());
                     break;
                 case 3:
-                    ui.showMessage("Kontingent og betaling");
+                    handleFeeMenu();
                     break;
                 case 4:
                     ui.showMessage("Konkurrencehold og resultater");
@@ -79,6 +78,67 @@ public class Controller
 
         } catch (IllegalArgumentException e) {
             ui.showMessage("Fejl: " + e.getMessage());
+        }
+    }
+
+    private void handleFeeMenu() {
+        boolean running = true;
+
+        while (running) {
+            ui.showFeeMenu();
+            int choice = ui.readChoice();
+
+            switch (choice) {
+                case 1:
+                    showMemberFee();
+                    break;
+                case 2:
+                    ui.showTotalExpectedFees(
+                            club.calculateTotalExpectedFees());
+                    break;
+                case 3:
+                    registerPayment();
+                    break;
+                case 4:
+                    ui.showArrears(club.getMembersInArrears());
+                    break;
+                case 0:
+                    running = false;
+                    break;
+                default:
+                    ui.showMessage("Ugyldigt valg. Prøv igen.");
+            }
+        }
+    }
+
+    private void showMemberFee() {
+        int memberId = ui.readMemberId();
+        Member member = club.findMemberById(memberId);
+
+        if (member == null) {
+            ui.showMessage("Medlemmet findes ikke.");
+            return;
+        }
+
+        ui.showMemberFee(member);
+    }
+
+    private void registerPayment() {
+        int memberId = ui.readMemberId();
+        Member member = club.findMemberById(memberId);
+
+        if (member == null) {
+            ui.showMessage("Medlemmet findes ikke.");
+            return;
+        }
+
+        if (member.isPaid()) {
+            ui.showMessage("Kontingentet er allerede betalt.");
+            return;
+        }
+
+        if (club.registerPayment(memberId)) {
+            ui.showMessage("Betaling registreret.");
         }
     }
 }

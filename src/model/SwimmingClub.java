@@ -43,4 +43,37 @@ public class SwimmingClub
 
         return null;
     }
+
+    public int calculateTotalExpectedFees() {
+        int total = 0;
+
+        for (Member member : members) {
+            total += member.calculateFee();
+        }
+
+        return total;
+    }
+
+    public boolean registerPayment(int memberId) {
+        Member member = findMemberById(memberId);
+
+        if (member == null) {
+            return false;
+        }
+
+        member.setPaid(true);
+        return true;
+    }
+
+    public List<Member> getMembersInArrears() {
+        List<Member> arrears = new ArrayList<>();
+
+        for (Member member : members) {
+            if (!member.isPaid()) {
+                arrears.add(member);
+            }
+        }
+
+        return arrears;
+    }
 }

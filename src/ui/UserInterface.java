@@ -199,7 +199,56 @@ public class UserInterface
                 case NONE:
                     System.out.println("Aktivitet: Ingen");
                     break;
+
             }
+        }
+    }
+    public void showFeeMenu() {
+        System.out.println();
+        System.out.println("===== KONTINGENT OG BETALING =====");
+        System.out.println("1. Vis kontingent for medlem");
+        System.out.println("2. Vis samlet forventet kontingent");
+        System.out.println("3. Registrer betaling");
+        System.out.println("4. Vis medlemmer i restance");
+        System.out.println("0. Tilbage til hovedmenu");
+        System.out.print("Indtast dit valg: ");
+    }
+
+    public int readMemberId() {
+        System.out.print("Indtast medlemsnummer: ");
+        return readChoice();
+    }
+
+    public void showMemberFee(Member member) {
+        System.out.println("Medlemsnummer: " + member.getMemberId());
+        System.out.println("Navn: " + member.getName());
+        System.out.println("Årligt kontingent: "
+                + member.calculateFee() + " kr.");
+        System.out.println("Betalingsstatus: "
+                + (member.isPaid() ? "Betalt" : "Ikke betalt"));
+    }
+
+    public void showTotalExpectedFees(int total) {
+        System.out.println("Samlet forventet kontingent: "
+                + total + " kr.");
+    }
+
+    public void showArrears(List<Member> members) {
+        System.out.println();
+        System.out.println("===== MEDLEMMER I RESTANCE =====");
+
+        if (members.isEmpty()) {
+            System.out.println("Ingen medlemmer i restance.");
+            return;
+        }
+
+        for (Member member : members) {
+            System.out.println("------------------------------");
+            System.out.println("Medlemsnummer: "
+                    + member.getMemberId());
+            System.out.println("Navn: " + member.getName());
+            System.out.println("Skyldigt beløb: "
+                    + member.calculateFee() + " kr.");
         }
     }
 }
