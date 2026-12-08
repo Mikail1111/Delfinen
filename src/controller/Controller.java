@@ -1,11 +1,21 @@
 package controller;
 
+import model.Member;
+import model.SwimmingClub;
+import model.MembershipType;
+import model.ActivityType;
+import model.Discipline;
 import ui.UserInterface;
+
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class Controller
 {
 
     private final UserInterface ui = new UserInterface();
+    private final SwimmingClub club = new SwimmingClub();
 
     public void start() {
         boolean running = true;
@@ -16,10 +26,10 @@ public class Controller
 
             switch (choice) {
                 case 1:
-                    ui.showMessage("Opret medlem");
+                    createMember();
                     break;
                 case 2:
-                    ui.showMessage("Vis medlemmer");
+                    ui.showMembers(club.getMembers());
                     break;
                 case 3:
                     ui.showMessage("Kontingent og betaling");
@@ -34,6 +44,41 @@ public class Controller
                 default:
                     ui.showMessage("Ugyldigt valg. Prøv igen.");
             }
+        }
+    }
+
+    private void createMember() {
+        ui.showMessage("===== OPRET MEDLEM =====");
+
+        String name = ui.readName();
+        LocalDate birthDate = ui.readBirthDate();
+        MembershipType membershipType = ui.readMembershipType();
+
+        ActivityType activityType = ActivityType.NONE;
+        List<Discipline> disciplines = new ArrayList<>();
+
+        if (membershipType == MembershipType.ACTIVE) {
+            activityType = ui.readActivityType();
+
+            if (activityType == ActivityType.COMPETITIVE) {
+                disciplines = ui.readDisciplines();
+            }
+        }
+
+        try {
+            Member member = club.createMember(
+                    name,
+                    birthDate,
+                    membershipType,
+                    activityType,
+                    disciplines
+            );
+
+            ui.showMessage("Medlem oprettet.");
+            ui.showMessage("Medlemsnummer: " + member.getMemberId());
+
+        } catch (IllegalArgumentException e) {
+            ui.showMessage("Fejl: " + e.getMessage());
         }
     }
 }

@@ -1,10 +1,27 @@
 package ui;
 
+import model.Member;
+import model.MembershipType;
+import model.ActivityType;
+import model.Discipline;
+
+import java.util.Scanner;
+import java.util.ArrayList;
+import java.util.List;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.time.format.DateTimeParseException;
+import java.time.format.ResolverStyle;
+
 import java.util.Scanner;
 
 public class UserInterface
 {
     private final Scanner scanner = new Scanner(System.in);
+
+    private final DateTimeFormatter dateFormatter =
+            DateTimeFormatter.ofPattern("dd-MM-uuuu")
+                    .withResolverStyle(ResolverStyle.STRICT);
 
     public void showMenu() {
         System.out.println();
@@ -29,5 +46,160 @@ public class UserInterface
 
     public void showMessage(String message) {
         System.out.println(message);
+    }
+
+    public String readName() {
+        while (true) {
+            System.out.print("Indtast navn: ");
+            String name = scanner.nextLine().trim();
+
+            if (!name.isEmpty() && !name.contains(";")) {
+                return name;
+            }
+
+            System.out.println("Ugyldigt navn. Prøv igen.");
+        }
+    }
+
+    public LocalDate readBirthDate() {
+        while (true) {
+            System.out.print("Indtast fødselsdato (dd-MM-yyyy): ");
+
+            try {
+                LocalDate date = LocalDate.parse(
+                        scanner.nextLine().trim(), dateFormatter);
+
+                if (date.isAfter(LocalDate.now())) {
+                    System.out.println(
+                            "Fødselsdato må ikke være i fremtiden.");
+                } else {
+                    return date;
+                }
+
+            } catch (DateTimeParseException e) {
+                System.out.println("Ugyldig dato. Prøv igen.");
+            }
+        }
+    }
+
+    public MembershipType readMembershipType() {
+        while (true) {
+            System.out.println("1. Aktivt medlemskab");
+            System.out.println("2. Passivt medlemskab");
+
+            int choice = readChoice();
+
+            switch (choice) {
+                case 1:
+                    return MembershipType.ACTIVE;
+                case 2:
+                    return MembershipType.PASSIVE;
+                default:
+                    System.out.println("Ugyldigt valg.");
+            }
+        }
+    }
+
+    public ActivityType readActivityType() {
+        while (true) {
+            System.out.println("1. Motionist");
+            System.out.println("2. Konkurrencesvømmer");
+
+            int choice = readChoice();
+
+            switch (choice) {
+                case 1:
+                    return ActivityType.RECREATIONAL;
+                case 2:
+                    return ActivityType.COMPETITIVE;
+                default:
+                    System.out.println("Ugyldigt valg.");
+            }
+        }
+    }
+
+    public List<Discipline> readDisciplines() {
+        List<Discipline> disciplines = new ArrayList<>();
+
+        while (true) {
+            System.out.println("Vælg svømmedisciplin:");
+            System.out.println("1. Butterfly");
+            System.out.println("2. Crawl");
+            System.out.println("3. Rygcrawl");
+            System.out.println("4. Brystsvømning");
+            System.out.println("0. Færdig");
+
+            int choice = readChoice();
+            Discipline discipline;
+
+            switch (choice) {
+                case 1:
+                    discipline = Discipline.BUTTERFLY;
+                    break;
+                case 2:
+                    discipline = Discipline.CRAWL;
+                    break;
+                case 3:
+                    discipline = Discipline.BACKSTROKE;
+                    break;
+                case 4:
+                    discipline = Discipline.BREASTSTROKE;
+                    break;
+                case 0:
+                    if (!disciplines.isEmpty()) {
+                        return disciplines;
+                    }
+
+                    System.out.println(
+                            "Vælg mindst én disciplin.");
+                    continue;
+                default:
+                    System.out.println("Ugyldigt valg.");
+                    continue;
+            }
+
+            if (!disciplines.contains(discipline)) {
+                disciplines.add(discipline);
+                System.out.println("Disciplin tilføjet.");
+            } else {
+                System.out.println("Disciplinen er allerede valgt.");
+            }
+        }
+    }
+
+    public void showMembers(List<Member> members) {
+        System.out.println();
+        System.out.println(" MEDLEMSOVERSIGT ");
+
+        if (members.isEmpty()) {
+            System.out.println("Ingen medlemmer registreret.");
+            return;
+        }
+
+        for (Member member : members) {
+            System.out.println("------------------------------");
+            System.out.println("Medlemsnummer: " + member.getMemberId());
+            System.out.println("Navn: " + member.getName());
+            System.out.println("Alder: " + member.getAge());
+            System.out.println("Holdtype: " +
+                    (member.isJunior() ? "Junior" : "Senior"));
+
+            System.out.println("Medlemskab: " +
+                    (member.getMembershipType() == MembershipType.ACTIVE
+                            ? "Aktiv" : "Passiv"));
+
+            switch (member.getActivityType()) {
+                case RECREATIONAL:
+                    System.out.println("Aktivitet: Motionist");
+                    break;
+                case COMPETITIVE:
+                    System.out.println("Aktivitet: Konkurrencesvømmer");
+                    System.out.println("Discipliner: " + member.getDisciplines());
+                    break;
+                case NONE:
+                    System.out.println("Aktivitet: Ingen");
+                    break;
+            }
+        }
     }
 }
